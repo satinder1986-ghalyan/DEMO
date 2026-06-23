@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXPERT SOFTWARE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        /* Custom scrollbar for textarea */
+        textarea::-webkit-scrollbar { width: 8px; }
+        textarea::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px;}
+        textarea::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        textarea::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Sidebar transition */
+        #sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen overflow-hidden flex flex-col selection:bg-blue-200">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-900 text-white shadow-lg z-20 relative">
+        <div class="px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <!-- Hamburger Menu Button -->
+                <button onclick="toggleSidebar()" class="p-2 hover:bg-white/20 rounded-lg transition-colors focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight">EXPERT SOFTWARE</h1>
+                    <p class="text-blue-200 text-xs font-semibold tracking-widest mt-0.5">BY SATINDER GHALYAN</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar Overlay & Content -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-30 hidden opacity-0 transition-opacity duration-300" onclick="toggleSidebar()"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl z-40 transform -translate-x-full flex flex-col">
+        <div class="p-6 bg-blue-50 border-b border-blue-100 flex justify-between items-center">
+            <div>
+                <h2 class="text-xl font-bold text-blue-900">Menu</h2>
+            </div>
+            <button onclick="toggleSidebar()" class="p-2 bg-white rounded-full text-slate-500 hover:text-slate-800 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-3">
+                <li>
+                    <button onclick="openAddModal(); toggleSidebar();" class="w-full flex items-center gap-3 px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all shadow-md font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        Add New Software
+                    </button>
+                </li>
+                <li>
+                    <button onclick="openEditListModal(); toggleSidebar();" class="w-full flex items-center gap-3 px-4 py-3 bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                        </svg>
+                        Edit Software Data
+                    </button>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 text-center text-sm text-slate-400 border-t border-slate-100">
+            Swipe left to close
+        </div>
+    </aside>
+
+    <!-- Main Content (Dashboard) -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8 relative">
+        <div id="empty-state" class="hidden flex-col items-center justify-center h-full text-center p-8 opacity-60">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-slate-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <h3 class="text-xl font-bold text-slate-500 mb-2">No Software Found</h3>
+            <p class="text-slate-400">Swipe from the left edge or click the menu to add your first HTML software.</p>
+        </div>
+
+        <div id="dashboard-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            <!-- Software Buttons will be injected here via JS -->
+        </div>
+    </main>
+
+    <!-- === MODALS === -->
+
+    <!-- Message Modal (Replaces alert()) -->
+    <div id="msg-modal" class="fixed inset-0 bg-black/60 z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl transform scale-95 transition-transform duration-200" id="msg-box">
+            <h3 id="msg-title" class="text-lg font-bold text-slate-800 mb-2">Message</h3>
+            <p id="msg-text" class="text-slate-600 mb-6"></p>
+            <div class="flex justify-end">
+                <button onclick="closeMessage()" class="px-5 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Form Modal -->
+    <div id="form-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-3xl h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 id="form-modal-title" class="text-xl font-bold text-slate-800">Add New Software</h3>
+                <button onclick="closeFormModal()" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            
+            <div class="p-6 flex-1 flex flex-col gap-4 overflow-y-auto">
+                <input type="hidden" id="software-id">
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Software Name</label>
+                    <input type="text" id="software-name" placeholder="e.g. My Calculator" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-medium">
+                </div>
+                
+                <div class="flex-1 flex flex-col min-h-[250px]">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1 flex justify-between">
+                        <span>HTML / CSS / JS Code</span>
+                        <span class="text-xs font-normal text-slate-400 bg-slate-100 px-2 py-0.5 rounded">Required</span>
+                    </label>
+                    <textarea id="software-code" placeholder="<!DOCTYPE html>&#10;<html>&#10;<body>...</body>&#10;</html>" class="w-full flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-mono text-sm resize-none"></textarea>
+                </div>
+            </div>
+            
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+                <button onclick="closeFormModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-medium hover:bg-slate-100 transition-colors">Cancel</button>
+                <button onclick="saveSoftware()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors shadow-md flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                    Save Software
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit List Modal -->
+    <div id="edit-list-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md h-[70vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="text-xl font-bold text-slate-800">Select Software to Edit</h3>
+                <button onclick="closeEditListModal()" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-4" id="edit-list-container">
+                <!-- List items injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- App Runner (Iframe Fullscreen Modal) -->
+    <div id="app-runner" class="fixed inset-0 bg-white z-[100] hidden flex flex-col">
+        <div class="h-14 bg-slate-900 text-white flex items-center justify-between px-4 shadow-md">
+            <div class="flex items-center gap-3">
+                <button onclick="closeRunner()" class="p-2 hover:bg-slate-700 rounded-lg transition-colors flex items-center text-sm font-medium gap-1 text-slate-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" /></svg>
+                    Back to Dashboard
+                </button>
+            </div>
+            <h2 id="runner-title" class="font-bold text-lg tracking-wide hidden md:block">App</h2>
+            <div class="w-[100px]"></div> <!-- Spacer for center alignment -->
+        </div>
+        <div class="flex-1 bg-white relative w-full">
+            <iframe id="app-iframe" class="absolute top-0 left-0 w-full h-full border-0 bg-white"></iframe>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STATE ---
+        // Using in-memory storage for this single-session app. 
+        let softwareData = [
+            {
+                id: 'sample-1',
+                name: 'Sample Clock',
+                code: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f9ff; font-family: sans-serif; }
+  h1 { font-size: 5rem; color: #1e3a8a; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+</style>
+</head>
+<body>
+  <h1 id="time"></h1>
+  <script>
+    function updateClock() {
+      document.getElementById('time').innerText = new Date().toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  <\/script>
+</body>
+</html>`
+            }
+        ];
+
+        // --- UTILITIES & MODALS ---
+        function showMessage(title, text) {
+            document.getElementById('msg-title').innerText = title;
+            document.getElementById('msg-text').innerText = text;
+            
+            const modal = document.getElementById('msg-modal');
+            const box = document.getElementById('msg-box');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => { box.classList.remove('scale-95'); box.classList.add('scale-100'); }, 10);
+        }
+
+        function closeMessage() {
+            const modal = document.getElementById('msg-modal');
+            const box = document.getElementById('msg-box');
+            
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 200);
+        }
+
+        // --- SIDEBAR & SWIPE LOGIC ---
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        let isSidebarOpen = false;
+
+        function toggleSidebar(forceState = null) {
+            isSidebarOpen = forceState !== null ? forceState : !isSidebarOpen;
+            
+            if (isSidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebarOverlay.classList.remove('hidden');
+                setTimeout(() => sidebarOverlay.classList.remove('opacity-0'), 10);
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('opacity-0');
+                setTimeout(() => sidebarOverlay.classList.add('hidden'), 300);
+            }
+        }
+
+        let touchstartX = 0;
+        let touchstartY = 0;
+        
+        document.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+            touchstartY = e.changedTouches[0].screenY;
+        }, {passive: true});
+
+        document.addEventListener('touchend', e => {
+            let touchendX = e.changedTouches[0].screenX;
+            let touchendY = e.changedTouches[0].screenY;
+            handleSwipe(touchstartX, touchendX, touchstartY, touchendY);
+        }, {passive: true});
+
+        function handleSwipe(startX, endX, startY, endY) {
+            const diffX = endX - startX;
+            const diffY = endY - startY;
+            
+            // Prevent horizontal swipe trigger if user is clearly scrolling vertically
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                // Swipe Right (Open)
+                if (diffX > 60 && startX < 50 && !isSidebarOpen) {
+                    toggleSidebar(true);
+                }
+                // Swipe Left (Close)
+                if (diffX < -60 && isSidebarOpen) {
+                    toggleSidebar(false);
+                }
+            }
+        }
+
+        // --- DASHBOARD RENDER ---
+        function renderDashboard() {
+            const grid = document.getElementById('dashboard-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            grid.innerHTML = '';
+            
+            if (softwareData.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                
+                softwareData.forEach(app => {
+                    const btn = document.createElement('button');
+                    btn.className = "group relative bg-white border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center gap-4 hover:border-blue-400 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-hidden";
+                    
+                    // App Icon (Dynamic Color based on name length just for aesthetics)
+                    const hue = (app.name.length * 15) % 360;
+                    
+                    btn.innerHTML = `
+                        <div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div class="w-16 h-16 rounded-2xl shadow-sm flex items-center justify-center text-white relative z-10" style="background: linear-gradient(135deg, hsl(${hue}, 70%, 60%), hsl(${hue + 40}, 80%, 50%))">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-center w-full truncate relative z-10">${app.name}</h4>
+                    `;
+                    
+                    btn.onclick = () => runApp(app.id);
+                    grid.appendChild(btn);
+                });
+            }
+        }
+
+        // --- ADD / EDIT FORMS ---
+        const formModal = document.getElementById('form-modal');
+        const formTitle = document.getElementById('form-modal-title');
+        const inputId = document.getElementById('software-id');
+        const inputName = document.getElementById('software-name');
+        const inputCode = document.getElementById('software-code');
+
+        function openAddModal() {
+            formTitle.innerText = "Add New Software";
+            inputId.value = '';
+            inputName.value = '';
+            inputCode.value = '';
+            formModal.classList.remove('hidden');
+        }
+
+        function openEditModal(appId) {
+            const app = softwareData.find(a => a.id === appId);
+            if (!app) return;
+            
+            formTitle.innerText = "Edit Software";
+            inputId.value = app.id;
+            inputName.value = app.name;
+            inputCode.value = app.code;
+            
+            closeEditListModal();
+            formModal.classList.remove('hidden');
+        }
+
+        function closeFormModal() {
+            formModal.classList.add('hidden');
+        }
+
+        function saveSoftware() {
+            const name = inputName.value.trim();
+            const code = inputCode.value.trim();
+            const id = inputId.value;
+
+            if (!name) {
+                showMessage("Validation Error", "Please enter a Software Name.");
+                return;
+            }
+            if (!code) {
+                showMessage("Validation Error", "Please paste or write HTML code for your software.");
+                return;
+            }
+
+            if (id) {
+                // Update existing
+                const index = softwareData.findIndex(a => a.id === id);
+                if (index !== -1) {
+                    softwareData[index].name = name;
+                    softwareData[index].code = code;
+                    showMessage("Success", `"${name}" has been updated!`);
+                }
+            } else {
+                // Add new
+                const newId = 'app-' + Date.now();
+                softwareData.push({ id: newId, name: name, code: code });
+                showMessage("Success", `"${name}" has been added to your dashboard!`);
+            }
+            
+            closeFormModal();
+            renderDashboard();
+        }
+
+        // --- EDIT LIST ---
+        const editListModal = document.getElementById('edit-list-modal');
+        const editListContainer = document.getElementById('edit-list-container');
+
+        function openEditListModal() {
+            editListContainer.innerHTML = '';
+            
+            if (softwareData.length === 0) {
+                editListContainer.innerHTML = '<p class="text-slate-500 text-center py-8">No software available to edit.</p>';
+            } else {
+                softwareData.forEach(app => {
+                    const item = document.createElement('div');
+                    item.className = "flex items-center justify-between p-4 mb-2 bg-white border border-slate-200 rounded-xl hover:border-blue-300 hover:shadow-md cursor-pointer transition-all";
+                    
+                    item.innerHTML = `
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500 shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" /></svg>
+                            </div>
+                            <span class="font-semibold text-slate-700 truncate">${app.name}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                             <button onclick="deleteApp('${app.id}', event)" class="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        </div>
+                    `;
+                    // Edit on click
+                    item.onclick = (e) => {
+                        // Prevent opening edit form if delete was clicked
+                        if(e.target.closest('button')) return; 
+                        openEditModal(app.id);
+                    };
+                    editListContainer.appendChild(item);
+                });
+            }
+            editListModal.classList.remove('hidden');
+        }
+
+        function closeEditListModal() {
+            editListModal.classList.add('hidden');
+        }
+
+        function deleteApp(appId, event) {
+            event.stopPropagation(); // prevent opening edit modal
+            const app = softwareData.find(a => a.id === appId);
+            if(app) {
+                softwareData = softwareData.filter(a => a.id !== appId);
+                openEditListModal(); // refresh list
+                renderDashboard();   // refresh dashboard
+                showMessage("Deleted", `"${app.name}" has been removed.`);
+            }
+        }
+
+        // --- APP RUNNER ---
+        const appRunner = document.getElementById('app-runner');
+        const appIframe = document.getElementById('app-iframe');
+        const runnerTitle = document.getElementById('runner-title');
+
+        function runApp(appId) {
+            const app = softwareData.find(a => a.id === appId);
+            if (!app) return;
+
+            runnerTitle.innerText = app.name;
+            // Inject user code into iframe using srcdoc for security & isolation
+            appIframe.srcdoc = app.code;
+            
+            appRunner.classList.remove('hidden');
+        }
+
+        function closeRunner() {
+            appRunner.classList.add('hidden');
+            appIframe.srcdoc = ''; // Clear memory/running scripts
+        }
+
+        // Initialize App
+        window.onload = () => {
+            renderDashboard();
+        };
+
+    </script>
+</body>
+</html>
